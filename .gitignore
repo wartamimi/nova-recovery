@@ -4,3 +4,6 @@
 *.img
 !device/xiaomi/citrus/prebuilt/*.img
 /device/xiaomi/citrus/recovery/root/vendor/
+
+# Proprietary blobs staged by device/xiaomi/citrus/extract-blobs.sh (never commit)
+/device/xiaomi/citrus/blobs/

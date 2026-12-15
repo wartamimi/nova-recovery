@@ -22,6 +22,14 @@ scripts/package.sh
 - Logs are written to `out/logs/`. A build only counts as successful if its log has `#### build completed successfully` **and** `recovery.img` exists.
 - `scripts/sync.sh --update-pins` refreshes upstream revisions on purpose. After that, re-run the whole test plan.
 
+## Cloud build (no Linux PC needed)
+
+`.github/workflows/build-recovery.yml` runs `sync.sh`, `build.sh` and `verify.sh` on a GitHub-hosted Ubuntu 22.04 x86_64 runner. It starts on every push that changes `device/`, `nova/`, `manifest/` or `scripts/`, or by hand from the repository's **Actions** tab ("Build recovery (citrus)" → *Run workflow*).
+
+The run uploads an artifact with the image (`NOVA-Recovery-EXPERIMENTAL-citrus-<date>.img`), the full build log, `verify-report.json`, the SHA-256 and `manifest/pinned.xml` from the first sync. Commit that `pinned.xml` to freeze the sources.
+
+Cloud builds never contain proprietary blobs, so they **cannot decrypt /data**. For a decrypting build, run the steps above on your own Linux machine after `device/xiaomi/citrus/extract-blobs.sh`.
+
 ## Pinned upstream
 
 | What | Value |

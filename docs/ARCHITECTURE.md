@@ -6,8 +6,8 @@
 ~/nova-twrp-src/                 (repo-synced, NOT in this git repo)
 ├── bootable/recovery/           TeamWin android-12.1  ← recovery engine + GUI engine, unmodified
 ├── device/qcom/twrp-common/     TeamWin android-12.1  ← Qualcomm FBE decrypt services
-├── device/xiaomi/citrus  ──────► symlink to nova-recovery/device/xiaomi/citrus
-├── device/xiaomi/citrus-nova ──► symlink to nova-recovery/nova
+├── device/xiaomi/citrus  ──────► copy of nova-recovery/device/xiaomi/citrus (refreshed by build.sh)
+├── device/xiaomi/citrus-nova ──► copy of nova-recovery/nova
 └── …AOSP 12.1 build system, prebuilts
 ```
 

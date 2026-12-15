@@ -4,7 +4,7 @@
 
 NOVA Recovery is a custom recovery for the **Xiaomi POCO M3 (`citrus`, SM6115 / Snapdragon 662)**. It is built on **TWRP 3.7.1 (`twrp-12.1`)**. NOVA keeps TWRP's recovery engine (partitions, flashing, backup, decryption, ADB) unchanged and replaces the interface with a dark-graphite, minimalist theme written in TWRP's own XML GUI format.
 
-> **Status: Phase 1 complete (research). No image has been built yet.** Nothing in this repository has been tested on a device. Do not flash anything from here.
+> **Status: Phase 3 (device tree) in progress.** The citrus device tree exists and builds run in GitHub Actions. Nothing in this repository has been tested on a device yet. Every image is EXPERIMENTAL. Do not flash anything from here.
 
 ## Layout
 
@@ -23,12 +23,12 @@ NOVA Recovery is a custom recovery for the **Xiaomi POCO M3 (`citrus`, SM6115 / 
 ```bash
 scripts/setup.sh      # checks host; installs packages only if you say yes
 scripts/sync.sh       # syncs pinned TWRP 12.1 sources to ~/nova-twrp-src
-scripts/build.sh      # builds recovery.img (needs Phase 3 device tree)
+scripts/build.sh      # builds recovery.img
 scripts/verify.sh     # inspects the image
 scripts/package.sh    # writes release/
 ```
 
-None of these scripts communicate with a phone. Installation is manual and is described in `docs/INSTALL.md`.
+No Linux PC? Use the GitHub Actions build described in `docs/BUILD.md`. None of these scripts communicate with a phone. Installation is manual and is described in `docs/INSTALL.md`.
 
 ## Documentation
 

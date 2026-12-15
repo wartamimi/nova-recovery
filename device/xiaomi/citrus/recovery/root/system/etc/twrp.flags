@@ -1,0 +1,46 @@
+# NOVA Recovery - TWRP partition flags for POCO M3 (citrus). TWRP v1 format.
+#
+# Rules (docs/DEVICE_RESEARCH.md §5.1, .claude/rules/recovery-safety.md):
+# - Only partitions listed in DEVICE_RESEARCH §5.1.
+# - persist, modemst1, modemst2, fsc, fsg, modem, bluetooth, dsp: backup only.
+#   canbewiped=0, never wipeingui/formattable.
+# - Image flashing only where flashimg=1 (boot, recovery, dtbo, vbmeta,
+#   vbmeta_system). No other partition can be an image-flash target.
+#
+# /data and /metadata crypto flags: identical in three chime twrp-12.1 trees
+# (hac4us06 @ 04722ab5, frstprjkt @ 38e781d9, Joe7500 @ 907fc430) and match
+# the MIUI 14 FBE v2 + wrapped-key + metadata-encryption setup (DR §5.4, §7).
+
+# mount point       fstype   device                                       flags
+
+# Logical partitions inside super
+/system_root        ext4     /dev/block/mapper/system                     flags=display="System";backup=0;removable;logical
+/system_ext         ext4     /dev/block/mapper/system_ext                 flags=display="System_EXT";backup=0;removable;logical
+/vendor             ext4     /dev/block/mapper/vendor                     flags=display="Vendor";backup=0;removable;logical
+/product            ext4     /dev/block/mapper/product                    flags=display="Product";backup=0;removable;logical
+
+# Encryption-related
+/metadata           ext4     /dev/block/by-name/metadata                  flags=display="Metadata";backup=0;wrappedkey
+/data               f2fs     /dev/block/bootdevice/by-name/userdata       flags=fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized+wrappedkey_v0,metadata_encryption=aes-256-xts:wrappedkey_v0,keydirectory=/metadata/vold/metadata_encryption
+
+# Images (flashable)
+/boot               emmc     /dev/block/bootdevice/by-name/boot           flags=display="Boot";backup=1;flashimg=1
+/recovery           emmc     /dev/block/bootdevice/by-name/recovery       flags=display="Recovery";backup=1;flashimg=1
+/dtbo               emmc     /dev/block/bootdevice/by-name/dtbo           flags=display="DTBO";backup=1;flashimg=1
+/vbmeta             emmc     /dev/block/bootdevice/by-name/vbmeta         flags=display="VBMeta";backup=1;flashimg=1
+/vbmeta_system      emmc     /dev/block/bootdevice/by-name/vbmeta_system  flags=display="VBMeta System";backup=1;flashimg=1
+
+# Other partitions
+/cache              ext4     /dev/block/bootdevice/by-name/cache          flags=display="Cache"
+/cust               ext4     /dev/block/bootdevice/by-name/cust           flags=display="Cust";backup=1
+/misc               emmc     /dev/block/bootdevice/by-name/misc           flags=display="Misc";backup=0;canbewiped=0
+
+# Protected: backup only, never wiped or formatted (recovery-safety.md rule 3)
+/persist            ext4     /dev/block/bootdevice/by-name/persist        flags=display="Persist";backup=1;canbewiped=0
+/modem              emmc     /dev/block/bootdevice/by-name/modem          flags=display="Modem";backup=1;canbewiped=0
+/bluetooth          emmc     /dev/block/bootdevice/by-name/bluetooth      flags=backup=1;subpartitionof=/modem;canbewiped=0
+/dsp                emmc     /dev/block/bootdevice/by-name/dsp            flags=backup=1;subpartitionof=/modem;canbewiped=0
+/efs1               emmc     /dev/block/bootdevice/by-name/modemst1       flags=display="EFS";backup=1;canbewiped=0
+/efs2               emmc     /dev/block/bootdevice/by-name/modemst2       flags=backup=1;subpartitionof=/efs1;canbewiped=0
+/efsc               emmc     /dev/block/bootdevice/by-name/fsc            flags=backup=1;subpartitionof=/efs1;canbewiped=0
+/efsg               emmc     /dev/block/bootdevice/by-name/fsg            flags=backup=1;subpartitionof=/efs1;canbewiped=0

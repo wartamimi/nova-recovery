@@ -20,7 +20,10 @@ DT="${NOVA_ROOT}/device/${NOVA_VENDOR}/${NOVA_DEVICE}"
 for f in BoardConfig.mk device.mk "twrp_${NOVA_DEVICE}.mk" AndroidProducts.mk; do
   [[ -f "${DT}/$f" ]] || die "Device tree incomplete: ${DT}/$f is missing (Phase 3 not done yet)."
 done
-[[ -L "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}" ]] || die "Device tree not linked into source. Run scripts/sync.sh."
+[[ -f "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}/.nova-managed" ]] || die "Device tree not installed into source. Run scripts/sync.sh."
+# Refresh the copies so the build always uses this repo's current files.
+nova_install_tree "${DT}" "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}"
+nova_install_tree "${NOVA_ROOT}/nova" "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}-nova"
 
 if (( ! SKIP_STATIC )); then
   log "Running static checks"
@@ -56,17 +59,19 @@ grep -q "#### build completed successfully" "${LOG}" || die "Build log has no su
 # ---- Metadata for verify/package -------------------------------------------
 INFO="${NOVA_ROOT}/out/build-info.env"
 mkdir -p "$(dirname "$INFO")"
+# Values are shell-quoted (printf %q) because verify.sh and CI source this file.
+kv() { printf '%s=%q\n' "$1" "$2"; }
 {
-  echo "BUILD_DATE_UTC=${STAMP}"
-  echo "BUILD_SECONDS=$((end-start))"
-  echo "BUILD_LOG=${LOG}"
-  echo "BUILD_IMAGE=${IMG}"
-  echo "LUNCH_TARGET=${NOVA_LUNCH_TARGET}"
-  echo "TWRP_VERSION=${NOVA_TWRP_VERSION}"
-  echo "MANIFEST_REV=${NOVA_MANIFEST_REV}"
-  echo "BOOTABLE_RECOVERY_REV=$(git -C bootable/recovery rev-parse HEAD)"
-  echo "NOVA_REV=$(git -C "${NOVA_ROOT}" rev-parse HEAD 2>/dev/null || echo uncommitted)"
-  echo "HOST=$(. /etc/os-release && echo "$PRETTY_NAME") $(uname -r)"
+  kv BUILD_DATE_UTC "${STAMP}"
+  kv BUILD_SECONDS "$((end-start))"
+  kv BUILD_LOG "${LOG}"
+  kv BUILD_IMAGE "${IMG}"
+  kv LUNCH_TARGET "${NOVA_LUNCH_TARGET}"
+  kv TWRP_VERSION "${NOVA_TWRP_VERSION}"
+  kv MANIFEST_REV "${NOVA_MANIFEST_REV}"
+  kv BOOTABLE_RECOVERY_REV "$(git -C bootable/recovery rev-parse HEAD)"
+  kv NOVA_REV "$(git -C "${NOVA_ROOT}" rev-parse HEAD 2>/dev/null || echo uncommitted)"
+  kv HOST "$(. /etc/os-release && echo "$PRETTY_NAME") $(uname -r)"
 } > "$INFO"
 
 ok "Build finished in $((end-start))s: ${IMG}"
