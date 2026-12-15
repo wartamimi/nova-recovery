@@ -84,6 +84,14 @@ Upstream TWRP has branches `twrp-11`, `twrp-12.1`, `twrp-14`, `twrp-14.1` for th
 | `xiaomi-sm6115/device_xiaomi_citrus` | `13` | `ac5801f85ff4…` | A13 ROM | Prebuilt-kernel ROM tree |
 | `kidzz1965/device-xiaomi-citrus` | `trixie` | `be8953e1b3ad…` | postmarketOS-style | Not relevant to recovery |
 
+Added in Phase 3 (2026-12-15), used to cross-check twrp-12.1 specifics (crypto flags, configfs USB, blob list). All three are unified `chime` trees, so they are references only, never a source for citrus partition sizes:
+
+| Repo | Branch | Commit | Value to NOVA |
+|---|---|---|---|
+| `hac4us06/device_xiaomi_chime-recovery` | `12.1` | `04722ab51d43…` (2023-07-13) | TWRP 12.1 tree with FBE v2 + wrapped-key decryption |
+| `frstprjkt/device_xiaomi_chime-recovery` | `twrp-12.1` | `38e781d90b73…` (2022-09-01) | same `/data` and `/metadata` twrp.flags as above |
+| `Joe7500/device_xiaomi_chime-recovery` | `fox-12.0` | `907fc4307f45…` (2026-08-16) | OrangeFox fork of the above, same crypto flags |
+
 Also found, not cloned: `Night-Raids-Reborn/device_xiaomi_citrus`, `PixelOS-Devices-old/device_xiaomi_citrus`, `IDN-Labs/device_xiaomi_citrus`, `Joe7500/device_xiaomi_chime` (branches up to `lineage-24.0`, so actively maintained).
 
 ### 3.3 Kernel source

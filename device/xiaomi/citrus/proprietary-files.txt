@@ -1,0 +1,67 @@
+# NOVA Recovery - proprietary files for the citrus recovery ramdisk.
+#
+# Copied by extract-blobs.sh from the owner's OWN firmware (an extracted
+# vendor image or a vendor folder pulled read-only from their phone).
+# Never committed, never downloaded from third-party mirrors
+# (.claude/rules/android-build.md).
+#
+# Format:   <path in vendor>[:<path in recovery ramdisk>]
+#   - default destination is vendor/<path>
+#   - a leading "?" marks a file as optional (missing = warning, not error)
+#
+# Sources for this list: DEVICE_RESEARCH §7-§9; device/qcom/twrp-common README
+# (binaries in system/bin on Android 10+); blob sets of the chime twrp-12.1
+# trees (hac4us06 @ 04722ab5, frstprjkt @ 38e781d9). After the first build,
+# check dependencies with ldcheck (twrp-common README) and adjust.
+# [UNVERIFIED] DR §12 U9: keymaster 4.0 vs 4.1 on citrus MIUI 14.
+
+# ---- Decryption services ---------------------------------------------------
+bin/qseecomd:system/bin/qseecomd
+?bin/hw/android.hardware.keymaster@4.1-service-qti:system/bin/android.hardware.keymaster@4.1-service-qti
+?bin/hw/android.hardware.keymaster@4.0-service-qti:system/bin/android.hardware.keymaster@4.0-service-qti
+bin/hw/android.hardware.gatekeeper@1.0-service-qti:system/bin/android.hardware.gatekeeper@1.0-service-qti
+lib64/hw/android.hardware.gatekeeper@1.0-impl-qti.so
+
+# ---- Libraries used by the services ----------------------------------------
+lib64/libQSEEComAPI.so
+lib64/libdrmfs.so
+lib64/libdrmtime.so
+lib64/libdiag.so
+lib64/libGPreqcancel.so
+lib64/libGPreqcancel_svc.so
+lib64/libkeymasterdeviceutils.so
+lib64/libkeymasterprovision.so
+lib64/libkeymasterutils.so
+lib64/libqtikeymaster4.so
+lib64/librpmb.so
+lib64/libssd.so
+lib64/libtime_genoff.so
+lib64/libspcom.so
+?lib64/libdrm.so
+?lib64/libqcbor.so
+?lib64/libqisl.so
+?lib64/libops.so
+?lib64/libStDrvInt.so
+?lib64/libSecureUILib.so
+?lib64/libsecureui.so
+?lib64/libsecureui_svcsock.so
+?lib64/vendor.qti.hardware.tui_comm@1.0.so
+?lib64/libqdutils.so
+?lib64/libqservice.so
+
+# ---- VINTF (keymaster/gatekeeper registration) -----------------------------
+etc/vintf/manifest.xml
+
+# ---- Touch firmware (panel dependent, DR §8; U6) ---------------------------
+?firmware/novatek_ts_fw.bin
+?firmware/novatek_ts_mp.bin
+?firmware/focaltech_ts_fw.bin
+?firmware/focaltech_ts_fw_TRULY.bin
+?firmware/nt33672a_tianma_novatek_ts_fw.bin
+?firmware/nt33672a_tianma_novatek_ts_mp.bin
+?firmware/nt33672a_truly_novatek_ts_fw.bin
+?firmware/nt33672a_truly_novatek_ts_mp.bin
+?firmware/nt33672d_tianma_novatek_ts_fw.bin
+?firmware/nt33672d_tianma_novatek_ts_mp.bin
+?firmware/nt33672d_xinli_novatek_ts_fw.bin
+?firmware/nt33672d_xinli_novatek_ts_mp.bin

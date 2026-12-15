@@ -11,7 +11,7 @@ pass() { printf 'PASS %s\n' "$*"; }
 bad()  { printf 'FAIL %s\n' "$*"; fail=1; }
 
 # 1. Shell scripts
-mapfile -t sh_files < <(find "$ROOT/scripts" "$ROOT/tests" -name '*.sh' -type f | sort)
+mapfile -t sh_files < <(find "$ROOT/scripts" "$ROOT/tests" "$ROOT/device" -name '*.sh' -type f | sort)
 if command -v shellcheck >/dev/null; then
   if shellcheck -x -S warning "${sh_files[@]}"; then pass "shellcheck (${#sh_files[@]} files)"; else bad "shellcheck"; fi
 else

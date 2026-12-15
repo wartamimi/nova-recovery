@@ -1,0 +1,29 @@
+# NOVA Recovery - init script for POCO M3 (citrus), ro.hardware=qcom.
+#
+# Based on the stock MIUI V14.0.2.0.SJFMIXM init.recovery.qcom.rc
+# (via twrpdtgen fe3da651), BSD-3-Clause, Copyright (c) 2017-2018,2020
+# The Linux Foundation. Sources: docs/DEVICE_RESEARCH.md §6, §8.
+
+import /init.recovery.usb.rc
+# Provided by device/qcom/twrp-common when the owner's decryption blobs are
+# staged (BOARD_USES_QCOM_FBE_DECRYPTION). If they are not, init logs that
+# this file is missing and carries on.
+import /init.recovery.qcom_decrypt.rc
+
+on early-init
+    # SM6115 USB controller. Overridden below if the bootloader passes
+    # androidboot.usbcontroller. src: DR §8; chime twrp-12.1 trees agree.
+    setprop sys.usb.controller 4e00000.dwc3
+
+on init
+    # Stock recovery values. src: DR §2 (backlight node), §8
+    write /sys/class/backlight/panel0-backlight/brightness 200
+    setprop sys.usb.configfs 1
+
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    write /sys/class/udc/${ro.boot.usbcontroller}/device/../mode peripheral
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice

@@ -1,0 +1,29 @@
+# NOVA Recovery - configfs USB gadget additions for citrus.
+#
+# Upstream bootable/recovery etc/init.rc (android-12.1) already sets up the
+# configfs gadget and the adb, sideload and fastboot configurations when
+# sys.usb.configfs=1. This file only adds MTP (mtp,adb), which TWRP uses for
+# file transfer. src: DR §4.2 (USB_CONFIGFS_F_MTP in the stock kernel), §8.
+
+on fs && property:sys.usb.configfs=1
+    mkdir /config/usb_gadget/g1/functions/mtp.gs0
+
+on property:sys.usb.config=mtp,adb && property:sys.usb.configfs=1
+    start adbd
+
+on property:sys.usb.config=mtp,adb && property:sys.usb.ffs.ready=1 && property:sys.usb.configfs=1
+    write /config/usb_gadget/g1/UDC "none"
+    rm /config/usb_gadget/g1/configs/b.1/f1
+    rm /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/idVendor 0x18D1
+    write /config/usb_gadget/g1/idProduct 0x4EE2
+    write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "mtp_adb"
+    symlink /config/usb_gadget/g1/functions/mtp.gs0 /config/usb_gadget/g1/configs/b.1/f1
+    symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f2
+    write /config/usb_gadget/g1/UDC ${sys.usb.controller}
+    setprop sys.usb.state ${sys.usb.config}
+
+# Upstream's "none" handler only removes f1. Also drop the second function
+# so that switching from mtp,adb back to adb/sideload/fastboot starts clean.
+on property:sys.usb.config=none && property:sys.usb.configfs=1
+    rm /config/usb_gadget/g1/configs/b.1/f2

@@ -20,7 +20,10 @@ DT="${NOVA_ROOT}/device/${NOVA_VENDOR}/${NOVA_DEVICE}"
 for f in BoardConfig.mk device.mk "twrp_${NOVA_DEVICE}.mk" AndroidProducts.mk; do
   [[ -f "${DT}/$f" ]] || die "Device tree incomplete: ${DT}/$f is missing (Phase 3 not done yet)."
 done
-[[ -L "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}" ]] || die "Device tree not linked into source. Run scripts/sync.sh."
+[[ -f "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}/.nova-managed" ]] || die "Device tree not installed into source. Run scripts/sync.sh."
+# Refresh the copies so the build always uses this repo's current files.
+nova_install_tree "${DT}" "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}"
+nova_install_tree "${NOVA_ROOT}/nova" "${NOVA_SRC_DIR}/device/${NOVA_VENDOR}/${NOVA_DEVICE}-nova"
 
 if (( ! SKIP_STATIC )); then
   log "Running static checks"

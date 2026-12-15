@@ -1,0 +1,27 @@
+# NOVA Recovery - fs_mgr fstab for POCO M3 (citrus).
+#
+# Entries follow the MIUI 14 (Android 12) vendor fstab as carried by the
+# PixelExperience chime tree (thirteen @ 27f63602, rootdir/etc/fstab.qcom).
+# src: docs/DEVICE_RESEARCH.md §5.1, §5.3, §5.4. TWRP-specific flags are in
+# twrp.flags. Only partitions from DEVICE_RESEARCH §5.1 may appear here
+# (tests/partition/check_fstab.sh).
+#
+# AVB flags are left out on purpose: recovery must mount system/vendor of
+# custom ROMs that are not signed with the stock keys.
+
+#<src>                                                  <mnt_point>     <type>  <mnt_flags and options>                                                                  <fs_mgr_flags>
+system                                                  /system         ext4    ro,barrier=1,discard                                                                     wait,logical
+system_ext                                              /system_ext     ext4    ro,barrier=1,discard                                                                     wait,logical
+product                                                 /product        ext4    ro,barrier=1,discard                                                                     wait,logical
+vendor                                                  /vendor         ext4    ro,barrier=1,discard                                                                     wait,logical
+/dev/block/bootdevice/by-name/cache                     /cache          ext4    nosuid,noatime,nodev,barrier=1                                                           wait
+/dev/block/by-name/metadata                             /metadata       ext4    noatime,nosuid,nodev,discard                                                             wait,check,data=journal,commit=1,wrappedkey
+/dev/block/bootdevice/by-name/userdata                  /data           f2fs    noatime,nosuid,nodev,discard,reserve_root=32768,resgid=1065,fsync_mode=nobarrier,inlinecrypt latemount,wait,check,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption,quota,reservedsize=128M,sysfs_path=/sys/devices/platform/soc/4804000.ufshc,checkpoint=fs
+/dev/block/bootdevice/by-name/misc                      /misc           emmc    defaults                                                                                 defaults
+/dev/block/bootdevice/by-name/boot                      /boot           emmc    defaults                                                                                 defaults
+/dev/block/bootdevice/by-name/recovery                  /recovery       emmc    defaults                                                                                 defaults
+
+# Removable storage by sysfs path, so the mmcblk0/mmcblk1 question (DR §5.3,
+# [CONFLICT]) does not matter. src: PE fstab.qcom (voldmanaged entries).
+/devices/platform/soc/4784000.sdhci/mmc_host*           /external_sd    vfat    nosuid,nodev                                                                             wait,voldmanaged=sdcard1:auto
+/devices/platform/soc/*.ssusb/*.dwc3/xhci-hcd.*.auto*   /usb_otg        vfat    nosuid,nodev                                                                             wait,voldmanaged=usbotg:auto

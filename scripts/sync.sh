@@ -5,7 +5,7 @@
 # 2. If manifest/pinned.xml exists, sync exactly those project revisions.
 #    Otherwise sync the branch heads, then snapshot them into manifest/pinned.xml
 #    so every later sync is reproducible.
-# 3. Link this repo's device tree and NOVA theme into the source tree.
+# 3. Copy this repo's device tree and NOVA theme into the source tree.
 #
 # Usage: scripts/sync.sh [--update-pins]
 set -euo pipefail
@@ -57,18 +57,10 @@ if [[ "${mode}" == "heads" ]]; then
   ok "Wrote revision snapshot to manifest/pinned.xml. Commit it to pin these sources."
 fi
 
-# Link NOVA content into the tree (symlinks, so edits happen in this repo only).
-link() {
-  local src="$1" dst="$2"
-  mkdir -p "$(dirname "$dst")"
-  if [[ -e "$dst" && ! -L "$dst" ]]; then
-    die "$dst exists and is not a NOVA symlink. Refusing to overwrite it."
-  fi
-  ln -sfn "$src" "$dst"
-}
-link "${NOVA_ROOT}/device/xiaomi/citrus" "device/xiaomi/citrus"
-link "${NOVA_ROOT}/nova"                 "device/xiaomi/citrus-nova"
-ok "Linked device/xiaomi/citrus and NOVA theme into the source tree"
+# Copy NOVA content into the tree (see nova_install_tree in lib/common.sh).
+nova_install_tree "${NOVA_ROOT}/device/xiaomi/citrus" "device/xiaomi/citrus"
+nova_install_tree "${NOVA_ROOT}/nova"                 "device/xiaomi/citrus-nova"
+ok "Copied device/xiaomi/citrus and NOVA theme into the source tree"
 
 bootable_rev=$(git -C bootable/recovery rev-parse HEAD 2>/dev/null || echo unknown)
 ok "bootable/recovery at ${bootable_rev}"

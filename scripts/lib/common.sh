@@ -41,6 +41,25 @@ require_cmd() {
   for c in "$@"; do command -v "$c" >/dev/null 2>&1 || die "Required command not found: $c (run scripts/setup.sh)"; done
 }
 
+# Copy NOVA content (device tree, theme) into the TWRP source tree.
+# A copy, not a symlink: the Android 12 build finder does not follow
+# symlinked directories, so a linked device tree is not found by lunch.
+# Edits still happen in this repo only; scripts/build.sh re-copies before
+# every build. A marker file protects directories NOVA did not create.
+nova_install_tree() {
+  local src="$1" dst="$2" marker=".nova-managed"
+  require_cmd rsync
+  mkdir -p "$(dirname "$dst")"
+  if [[ -L "$dst" ]]; then
+    rm "$dst"   # old Phase 2 symlink
+  elif [[ -e "$dst" && ! -f "$dst/$marker" ]]; then
+    die "$dst exists and was not created by NOVA. Refusing to overwrite it."
+  fi
+  mkdir -p "$dst"
+  rsync -a --delete --exclude "$marker" "$src/" "$dst/"
+  echo "Managed by NOVA Recovery. Source: $src. Do not edit here." > "$dst/$marker"
+}
+
 # NOVA scripts never talk to a phone's partitions. This guard exists so that a
 # future edit cannot slip a flashing command into a build script unnoticed:
 # tests/build/static_checks.sh greps scripts/ for forbidden commands.
