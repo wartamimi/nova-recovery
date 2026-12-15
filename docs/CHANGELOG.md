@@ -20,4 +20,5 @@
 - Scripts are now committed as executable (they were stored as 0644).
 - Added `.github/workflows/build-recovery.yml`: cloud build on Ubuntu 22.04 that uploads the image, log and verify report. The owner's Mac (arm64) cannot run the AOSP build, and this sandbox cannot reach android.googlesource.com.
 - Added three chime twrp-12.1 reference trees to DEVICE_RESEARCH §3.2.
+- First cloud build (Actions run 49489020938) compiled `recovery.img` (`#### build completed successfully (29:53)`), but `verify.sh` could not read `out/build-info.env` because the HOST value had spaces. `build.sh` now shell-quotes every value.
 

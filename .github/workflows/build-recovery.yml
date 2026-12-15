@@ -50,9 +50,10 @@ jobs:
             mnt_kb=$(df -Pk /mnt | awk 'NR==2{print $4}')
             if [ "$mnt_kb" -gt "$best_kb" ]; then best=/mnt; best_kb=$mnt_kb; fi
           fi
-          sudo mkdir -p "$best/nova-src" && sudo chown "$USER" "$best/nova-src"
-          echo "NOVA_SRC_DIR=$best/nova-src" >> "$GITHUB_ENV"
-          echo "Using $best/nova-src ($((best_kb/1024/1024)) GB free)"
+          src="${best%/}/nova-src"
+          sudo mkdir -p "$src" && sudo chown "$USER" "$src"
+          echo "NOVA_SRC_DIR=$src" >> "$GITHUB_ENV"
+          echo "Using $src ($((best_kb/1024/1024)) GB free)"
 
       - name: Install build dependencies
         run: |
